@@ -54,13 +54,14 @@ export const authController = {
       await user.save();
 
       // Envoi du refresh token sous forme de cookie HTTP-Only sécurisé
-      res.cookie('refreshToken', refreshToken, getRefreshTokenCookieOptions());
+      res.cookie('refreshToken', refreshToken, getRefreshTokenCookieOptions(req));
 
       const userSafe = user.toJSON();
 
       return sendSuccess(res, 200, 'Connexion réussie', {
         user: userSafe,
         accessToken,
+        refreshToken,
       });
     } catch (error) {
       next(error);
@@ -119,7 +120,7 @@ export const authController = {
         await User.findOneAndUpdate({ refreshToken: token }, { refreshToken: null });
       }
 
-      res.clearCookie('refreshToken', getRefreshTokenCookieOptions());
+      res.clearCookie('refreshToken', getRefreshTokenCookieOptions(req));
       return sendSuccess(res, 200, 'Déconnexion effectuée avec succès.');
     } catch (error) {
       next(error);

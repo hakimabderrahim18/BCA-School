@@ -36,12 +36,15 @@ export const generateRefreshToken = (user) => {
 /**
  * Options sécurisées pour le stockage du refresh token dans un cookie HTTP-Only
  */
-export const getRefreshTokenCookieOptions = () => {
-  const isProduction = process.env.NODE_ENV === 'production';
+export const getRefreshTokenCookieOptions = (req = null) => {
+  const isHttps = req
+    ? req.secure || req.headers?.['x-forwarded-proto'] === 'https'
+    : false;
+
   return {
     httpOnly: true,
-    secure: isProduction, // HTTPS uniquement en production
-    sameSite: isProduction ? 'none' : 'lax', // 'none' permet le fonctionnement cross-origin entre Vercel et Render
+    secure: isHttps, // HTTPS uniquement quand la connexion est chiffrée
+    sameSite: isHttps ? 'none' : 'lax', // 'lax' sur HTTP évite le rejet des cookies par les navigateurs
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 jours en millisecondes
     path: '/',
   };

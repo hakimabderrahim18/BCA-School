@@ -31,34 +31,67 @@ const clientUrls = (process.env.CLIENT_URL || '')
   .map((u) => u.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
-const allowedOrigins = [
-  ...clientUrls,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-  'http://localhost:3000',
-];
+const isOriginAllowed = (origin) => {
+  if (!origin) return true; // Requêtes sans Origin (curl, server-to-server, SSR, Postman)
+
+  // Si CORS_ORIGIN=* ou CORS_ALLOW_ALL=true ou en développement
+  if (
+    process.env.CORS_ORIGIN === '*' ||
+    process.env.CORS_ALLOW_ALL === 'true' ||
+    process.env.NODE_ENV !== 'production'
+  ) {
+    return true;
+  }
+
+  // Liste exacte configurée
+  if (clientUrls.includes(origin)) return true;
+
+  try {
+    const url = new URL(origin);
+    const host = url.hostname;
+
+    // Autoriser localhost et machines locales sur n'importe quel port
+    if (host === 'localhost' || host === '127.0.0.1' || host === '0.0.0.0') {
+      return true;
+    }
+
+    // Autoriser l'IP du serveur VPS sur n'importe quel port (ex: 8080, 5005, 80, 443)
+    if (host === '37.60.253.8') {
+      return true;
+    }
+
+    // Autoriser les domaines officiels du projet et leurs sous-domaines
+    if (
+      host === 'bca-school.dz' ||
+      host.endsWith('.bca-school.dz') ||
+      host === 'nounoutelecom.com' ||
+      host.endsWith('.nounoutelecom.com') ||
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.onrender.com')
+    ) {
+      return true;
+    }
+  } catch (e) {
+    // URL invalide
+  }
+
+  return false;
+};
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Autorise les requêtes sans origin (outils serveur, postman, curl)
-      if (!origin) return callback(null, true);
-
-      // Autorise si dans la liste configurée ou si sous-domaine de déploiement vercel / render
-      if (
-        allowedOrigins.includes(origin) ||
-        origin.endsWith('.vercel.app') ||
-        origin.endsWith('.onrender.com') ||
-        process.env.NODE_ENV !== 'production'
-      ) {
+      if (isOriginAllowed(origin)) {
         callback(null, true);
       } else {
+        console.warn(`[CORS] Requête bloquée pour l'origine : ${origin}`);
         callback(new Error(`Origine CORS non autorisée : ${origin}`));
       }
     },
     credentials: true, // Autorise l'envoi de cookies HTTP-Only
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'x-recaptcha-token'],
+    exposedHeaders: ['Set-Cookie'],
   })
 );
 
