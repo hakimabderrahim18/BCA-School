@@ -349,8 +349,8 @@ export const EventsManager = () => {
                       <span className="block truncate max-w-xs">{typeof item.location === 'object' ? item.location?.venue : (item.location || 'Tiaret')}</span>
                       <span className="text-[11px] text-brand-600 block">{typeof item.location === 'object' ? item.location?.commune : (item.commune || 'Tiaret')}</span>
                     </td>
-                    <td className="px-6 py-4 font-bold text-slate-700">
-                      {item.isFree ? 'Gratuit' : item.price ? `${item.price} DA` : 'Payant'}
+                    <td className="px-6 py-4 font-bold text-slate-700" dir="ltr">
+                      <bdi>{item.isFree ? 'Gratuit' : item.price ? `${item.price} DA` : 'Payant'}</bdi>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <StatusBadge status={item.status} />

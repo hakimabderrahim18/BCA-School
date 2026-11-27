@@ -29,14 +29,16 @@ const STATUS_OPTIONS = [
 const formatBudget = (val) => {
   if (val === null || val === undefined || val === '') return 'Non précisé';
   const str = String(val).trim();
-  if (!str) return 'Non précisé';
+  if (!str || /^nan(\s*(da|dzd))?$/i.test(str) || /^null$/i.test(str) || /^undefined$/i.test(str)) {
+    return 'Non précisé';
+  }
   // Si la valeur contient déjà des lettres, devises ou symboles (ex: "25 000 DZD / mois", "< 30 000 DZD", "À définir")
   if (/[a-zA-Z\/\<\>\-]/.test(str)) {
     return str;
   }
   const cleanNum = Number(str.replace(/\s+/g, '').replace(/,/g, '.'));
   if (isNaN(cleanNum)) {
-    return str;
+    return 'Non précisé';
   }
   return `${cleanNum.toLocaleString('fr-DZ')} DA`;
 };

@@ -23,13 +23,15 @@ import {
 const formatPrice = (val) => {
   if (val === null || val === undefined || val === '') return 'Prix à débattre';
   const str = String(val).trim();
-  if (!str) return 'Prix à débattre';
+  if (!str || /^nan(\s*(da|dzd))?$/i.test(str) || /^null$/i.test(str) || /^undefined$/i.test(str)) {
+    return 'Prix à débattre';
+  }
   if (/[a-zA-Z\/\<\>\-]/.test(str)) {
     return str;
   }
   const cleanNum = Number(str.replace(/\s+/g, '').replace(/,/g, '.'));
   if (isNaN(cleanNum)) {
-    return str;
+    return 'Prix à débattre';
   }
   return `${cleanNum.toLocaleString('fr-DZ')} DA`;
 };
