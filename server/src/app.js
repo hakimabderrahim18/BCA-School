@@ -62,6 +62,8 @@ const isOriginAllowed = (origin) => {
 
     // Autoriser les domaines officiels du projet et leurs sous-domaines
     if (
+      host === 'bca-tiare.net' ||
+      host.endsWith('.bca-tiare.net') ||
       host === 'bca-school.dz' ||
       host.endsWith('.bca-school.dz') ||
       host === 'nounoutelecom.com' ||
