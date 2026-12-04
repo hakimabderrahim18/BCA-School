@@ -1,9 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEOHelmet } from '../../components/common/SEOHelmet';
+import { useSettings } from '../../context/SettingsContext';
 import { ShieldCheck, Lock, Eye, FileCheck, UserCheck, HelpCircle } from 'lucide-react';
 
 export const Confidentialite = () => {
+  const { settings } = useSettings();
+  const contact = settings?.contact || {};
+  const addressDisplay = contact.address || 'Tiaret';
+  const phoneDisplay = contact.phone1 || '0550 00 00 00';
+  const emailDisplay = contact.email || 'contact@bca-tiaret.dz';
   return (
     <div className="bg-slate-50 min-h-screen py-16 px-4 sm:px-6 lg:px-8">
       <SEOHelmet
@@ -133,9 +139,9 @@ export const Confidentialite = () => {
             <div className="pt-2 text-xs text-slate-700">
               Pour exercer vos droits, vous pouvez contacter directement le délégué à la protection des données de B.C.A. :
               <div className="mt-2 pl-2 border-l-2 border-brand-500 font-mono text-slate-800">
-                <p>E-mail : contact@bca-tiaret.dz (mentionner en objet : "Exercice Droit Loi 18-07")</p>
-                <p>Courrier : Centre B.C.A., Cité Administrative, Tiaret, Algérie</p>
-                <p>Téléphone : 0550 00 00 00</p>
+                <p>E-mail : {emailDisplay} (mentionner en objet : "Exercice Droit Loi 18-07")</p>
+                <p>Courrier : Centre B.C.A., {addressDisplay}, Algérie</p>
+                <p>Téléphone : {phoneDisplay}</p>
               </div>
             </div>
           </section>

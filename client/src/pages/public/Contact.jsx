@@ -8,6 +8,7 @@ import { Textarea } from '../../components/common/Textarea';
 import { Button } from '../../components/common/Button';
 import { HoneypotField } from '../../components/common/HoneypotField';
 import { useToast } from '../../context/ToastContext';
+import { getOrganizationSchema } from '../../utils/schemaHelper';
 import {
   MapPin,
   Phone,
@@ -157,7 +158,9 @@ export const Contact = () => {
     <div className="bg-slate-50 min-h-screen pb-24">
       <SEOHelmet
         title="Contact & Localisation - B.C.A. Tiaret"
-        description="Contactez le centre B.C.A. à Tiaret par téléphone, WhatsApp, email ou via notre formulaire. Retrouvez notre adresse, nos horaires d'ouverture et le plan d'accès."
+        description={`Contactez le centre B.C.A. à Tiaret : ${contactInfo.address}, Tél : ${contactInfo.phone1}${contactInfo.phone2 ? ` / ${contactInfo.phone2}` : ''}, Email : ${contactInfo.email}, Horaires : ${contactInfo.openingHours}.`}
+        url="/contact"
+        schemaJson={getOrganizationSchema(settings)}
       />
 
       {/* Header */}

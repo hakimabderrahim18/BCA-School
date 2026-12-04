@@ -32,13 +32,22 @@ export const crawlerPrerender = async (req, res, next) => {
   }
 
   const { path } = req;
-  const baseUrl = process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`;
+  const baseUrl = (process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`).split(',')[0].trim();
 
   try {
+    const siteSettings = await SiteSettings.findOne().lean();
+    const contact = siteSettings?.contact || {};
+    const phones = [contact.phone1, contact.phone2].filter(Boolean).join(' / ');
+    const contactLine = [contact.address, phones, contact.email, contact.openingHours]
+      .filter(Boolean)
+      .join(' · ');
+
     let metadata = {
-      title: 'B.C.A. Tiaret - Centre de Formation & Communication',
-      description: 'Centre de formation agréé et agence de communication média à Tiaret.',
-      image: `${baseUrl}/uploads/settings/logo-bca.webp`,
+      title: siteSettings?.seo?.defaultMetaTitle || siteSettings?.siteName || 'B.C.A. Tiaret - Centre de Formation & Communication',
+      description:
+        (siteSettings?.seo?.defaultMetaDescription || 'Centre de formation agréé et agence de communication média à Tiaret.') +
+        (contactLine ? ` — ${contactLine}` : ''),
+      image: `${baseUrl}${siteSettings?.seo?.defaultOgImage || '/uploads/settings/logo-bca.webp'}`,
       url: `${baseUrl}${path}`,
       type: 'website',
       schemaType: 'EducationalOrganization',

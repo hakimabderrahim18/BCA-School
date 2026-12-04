@@ -2,38 +2,55 @@
  * Générateurs de données structurées Schema.org JSON-LD conformes aux exigences Google Rich Snippets
  */
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://bca-tiaret.dz';
+const SITE_URL = import.meta.env.VITE_SITE_URL || 'https://bca-tiare.net';
 
 /**
  * Schéma Organisation (Établissement B.C.A.)
  */
 export const getOrganizationSchema = (settings = {}) => {
+  const contact = settings?.contact || {};
+  const phones = [contact.phone1, contact.phone2].filter(Boolean);
+
   return {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
-    name: 'B.C.A. - Centre de Formation & Communication',
-    alternateName: 'Bureau de Communication & d’Apprentissage',
+    name: settings?.siteName || 'B.C.A. - Centre de Formation & Communication',
+    alternateName: 'Boukanoun Center Avenir',
+    description:
+      settings?.seo?.defaultMetaDescription ||
+      settings?.tagline ||
+      'Centre de formation professionnelle et agence de communication à Tiaret, Algérie.',
     url: SITE_URL,
-    logo: `${SITE_URL}/uploads/settings/logo-bca.webp`,
+    logo: settings?.logo
+      ? settings.logo.startsWith('http')
+        ? settings.logo
+        : `${SITE_URL}${settings.logo}`
+      : `${SITE_URL}/uploads/settings/logo-bca.webp`,
+    email: contact.email || undefined,
+    telephone: phones.length > 0 ? phones.join(' / ') : undefined,
+    openingHours: contact.openingHours || undefined,
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: settings.contact?.phone1 || '+213-550-00-00-00',
+      telephone: contact.phone1 || '',
+      email: contact.email || undefined,
       contactType: 'customer service',
       areaServed: 'DZ',
       availableLanguage: ['French', 'Arabic'],
     },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: settings.contact?.address || 'Cité Administrative, Boulevard Principal',
-      addressLocality: 'Tiaret',
-      addressRegion: 'Tiaret',
+      streetAddress: contact.address || 'Tiaret',
+      addressLocality: contact.commune || 'Tiaret',
+      addressRegion: contact.wilaya || 'Tiaret',
       postalCode: '14000',
       addressCountry: 'DZ',
     },
     sameAs: [
-      settings.socialLinks?.facebook || 'https://facebook.com/bca.tiaret',
-      settings.socialLinks?.instagram || 'https://instagram.com/bca.tiaret',
-      settings.socialLinks?.linkedin || 'https://linkedin.com/company/bca-tiaret',
+      settings?.socialLinks?.facebook,
+      settings?.socialLinks?.instagram,
+      settings?.socialLinks?.linkedin,
+      settings?.socialLinks?.youtube,
+      settings?.socialLinks?.tiktok,
     ].filter(Boolean),
   };
 };

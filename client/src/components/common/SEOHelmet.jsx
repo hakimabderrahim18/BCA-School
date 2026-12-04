@@ -1,6 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { useSettings } from '../../context/SettingsContext';
 
 export const SEOHelmet = ({
   title,
@@ -11,18 +12,20 @@ export const SEOHelmet = ({
   schemaJson = null,
 }) => {
   const { i18n } = useTranslation();
-  const defaultSiteName = 'B.C.A. - Centre de Formation & Communication Tiaret';
-  const siteUrl = import.meta.env.VITE_SITE_URL || 'https://bca-tiaret.dz';
+  const { settings } = useSettings();
+  const defaultSiteName = settings?.siteName || 'B.C.A. - Centre de Formation & Communication Tiaret';
+  const siteUrl = import.meta.env.VITE_SITE_URL || 'https://bca-tiare.net';
 
   const fullTitle = title ? `${title} | ${defaultSiteName}` : defaultSiteName;
   const fullDescription =
     description ||
-    'B.C.A. est le centre de formation professionnelle de référence et agence de communication à Tiaret, Algérie. Formations certifiantes, actualités locales et support publicitaire.';
+    settings?.seo?.defaultMetaDescription ||
+    'B.C.A. est le centre de formation professionnelle de référence et agence de communication à Tiaret, Algérie.';
   const ogImage = image
     ? image.startsWith('http')
       ? image
       : `${siteUrl}${image}`
-    : `${siteUrl}/uploads/settings/bca-og-banner.webp`;
+    : `${siteUrl}${settings?.seo?.defaultOgImage || '/uploads/settings/bca-og-banner.webp'}`;
   const canonicalUrl = url ? `${siteUrl}${url}` : siteUrl;
 
   return (

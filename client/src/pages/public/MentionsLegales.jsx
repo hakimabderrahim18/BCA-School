@@ -1,9 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEOHelmet } from '../../components/common/SEOHelmet';
+import { useSettings } from '../../context/SettingsContext';
 import { Shield, FileText, Building2, Server, Scale, AlertCircle } from 'lucide-react';
 
 export const MentionsLegales = () => {
+  const { settings } = useSettings();
+  const contact = settings?.contact || {};
+  const addressDisplay = contact.address || 'Tiaret';
+  const phonesDisplay = [contact.phone1, contact.phone2].filter(Boolean).join(' / ') || '0550 00 00 00';
+  const emailDisplay = contact.email || 'contact@bca-tiaret.dz';
   return (
     <div className="bg-slate-50 min-h-screen py-16 px-4 sm:px-6 lg:px-8">
       <SEOHelmet
@@ -41,11 +47,11 @@ export const MentionsLegales = () => {
               <li><strong>Raison sociale :</strong> B.C.A. — Centre de Formation Continue & Agence de Communication</li>
               <li><strong>Statut juridique :</strong> Société / Établissement privé de formation professionnelle</li>
               <li><strong>Agrément :</strong> Établissement agréé par le Ministère de la Formation et de l'Enseignement Professionnels (MFEP) d'Algérie</li>
-              <li><strong>Siège social :</strong> Cité Administrative, Boulevard Principal, Tiaret, Algérie</li>
+              <li><strong>Siège social :</strong> {addressDisplay}, Algérie</li>
               <li><strong>Numéro d'immatriculation (CNRC) :</strong> Immatriculé au Centre National du Registre du Commerce de Tiaret</li>
               <li><strong>Numéro d'Identification Fiscale (NIF) :</strong> Déclaré auprès de la direction des impôts de la wilaya de Tiaret</li>
-              <li><strong>Contact téléphonique :</strong> 0550 00 00 00 / 046 00 00 00</li>
-              <li><strong>Adresse électronique :</strong> contact@bca-tiaret.dz</li>
+              <li><strong>Contact téléphonique :</strong> {phonesDisplay}</li>
+              <li><strong>Adresse électronique :</strong> {emailDisplay}</li>
               <li><strong>Directeur de la publication :</strong> Le Directeur Général du Centre B.C.A.</li>
             </ul>
           </section>

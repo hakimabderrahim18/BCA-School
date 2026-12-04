@@ -26,6 +26,8 @@ import { AdBanner } from '../../components/home/AdBanner';
 import { PreInscriptionModal } from '../../components/forms/PreInscriptionModal';
 import { QuoteModal } from '../../components/forms/QuoteModal';
 import { getImageUrl } from '../../utils/imageUrl';
+import { getOrganizationSchema } from '../../utils/schemaHelper';
+import { useSettings } from '../../context/SettingsContext';
 import {
   FALLBACK_COURSES,
   FALLBACK_SERVICES,
@@ -114,11 +116,22 @@ export const Home = () => {
     setIsPreInscriptionOpen(true);
   };
 
+  const { settings: globalSettings } = useSettings();
+  const activeSettings = settings || globalSettings;
+  const contactSummary = activeSettings?.contact
+    ? `${activeSettings.contact.address || 'Tiaret'}${activeSettings.contact.phone1 ? ` · Tél : ${activeSettings.contact.phone1}` : ''}${activeSettings.contact.email ? ` · ${activeSettings.contact.email}` : ''}`
+    : '';
+
   return (
     <div>
       <SEOHelmet
         title="Accueil"
-        description="Centre B.C.A. à Tiaret : formations professionnelles certifiantes, agence de communication globale, actualités locales et support publicitaire."
+        description={
+          activeSettings?.seo?.defaultMetaDescription
+            ? `${activeSettings.seo.defaultMetaDescription}${contactSummary ? ` (${contactSummary})` : ''}`
+            : `Centre B.C.A. à Tiaret : formations professionnelles certifiantes, agence de communication globale, actualités locales et support publicitaire.${contactSummary ? ` ${contactSummary}` : ''}`
+        }
+        schemaJson={getOrganizationSchema(activeSettings)}
       />
 
       {/* 1. Grand Slider Principal */}

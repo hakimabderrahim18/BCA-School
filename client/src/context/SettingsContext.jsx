@@ -3,8 +3,17 @@ import api from '../services/api';
 
 const SettingsContext = createContext(null);
 
+const readCachedSettings = () => {
+  try {
+    const raw = localStorage.getItem('bca_site_settings_cache');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 export const SettingsProvider = ({ children }) => {
-  const [settings, setSettings] = useState(null);
+  const [settings, setSettings] = useState(readCachedSettings);
   const [loading, setLoading] = useState(true);
 
   const refreshSettings = useCallback(async () => {
@@ -12,6 +21,9 @@ export const SettingsProvider = ({ children }) => {
       const res = await api.get('/settings');
       if (res.data?.success && res.data?.data) {
         setSettings(res.data.data);
+        try {
+          localStorage.setItem('bca_site_settings_cache', JSON.stringify(res.data.data));
+        } catch {}
       }
     } catch (err) {
       console.error('Erreur chargement paramètres globaux:', err);
