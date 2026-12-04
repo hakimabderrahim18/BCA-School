@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle, X } from 'lucide-react';
+import { useSettings } from '../../context/SettingsContext';
 
 export const FloatingWhatsApp = () => {
   const { t } = useTranslation();
+  const { settings } = useSettings();
   const [showTooltip, setShowTooltip] = useState(true);
-  const phoneNumber = import.meta.env.VITE_WHATSAPP_NUMBER || '213550000000';
+  const rawWhatsapp = settings?.contact?.whatsappNumber || import.meta.env.VITE_WHATSAPP_NUMBER || '213550000000';
+  const phoneNumber = String(rawWhatsapp).replace(/[^0-9]/g, '') || '213550000000';
   const defaultMessage = encodeURIComponent(
     t(
       'common.whatsapp_message',

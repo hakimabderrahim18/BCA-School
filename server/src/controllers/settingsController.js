@@ -43,6 +43,15 @@ export const settingsController = {
       if (!settings) {
         settings = await SiteSettings.create({});
       }
+      // Auto-correction de l'ancienne URL Google Maps cassée (paramètre pb invalide)
+      if (
+        settings.contact?.mapEmbedUrl &&
+        settings.contact.mapEmbedUrl.includes('!1d104500!2d1.3!3d35.37')
+      ) {
+        settings.contact.mapEmbedUrl =
+          'https://maps.google.com/maps?q=Tiaret,Algeria&t=&z=14&ie=UTF8&iwloc=&output=embed';
+        await settings.save();
+      }
       return sendSuccess(res, 200, 'Paramètres du site', settings);
     } catch (error) {
       next(error);
@@ -128,7 +137,17 @@ export const settingsController = {
       if (!settings) settings = new SiteSettings();
 
       // Traitement des objets imbriqués envoyés en FormData ou JSON
-      const jsonFields = ['contact', 'socialLinks', 'about', 'advertisingRates', 'adPricing', 'seo', 'colors', 'homePhotos'];
+      const jsonFields = [
+        'contact',
+        'socialLinks',
+        'about',
+        'stats',
+        'advertisingRates',
+        'adPricing',
+        'seo',
+        'colors',
+        'homePhotos',
+      ];
       jsonFields.forEach((field) => {
         if (typeof data[field] === 'string') {
           try {
@@ -136,6 +155,17 @@ export const settingsController = {
           } catch {}
         }
       });
+
+      // Normalisation des fichiers téléversés (compatible multer.any() et multer.fields())
+      const filesByField = {};
+      if (Array.isArray(req.files)) {
+        req.files.forEach((file) => {
+          if (!filesByField[file.fieldname]) filesByField[file.fieldname] = [];
+          filesByField[file.fieldname].push(file);
+        });
+      } else if (req.files && typeof req.files === 'object') {
+        Object.assign(filesByField, req.files);
+      }
 
       // Fusion des objets imbriqués pour préserver les sous-champs
       if (data.homePhotos) {
@@ -158,32 +188,100 @@ export const settingsController = {
       if (data.favicon && String(data.favicon).startsWith('blob:')) delete data.favicon;
 
       // Gestion des fichiers téléversés (priorité absolue sur les champs texte)
-      if (req.files) {
-        if (req.files.logo?.[0]) {
-          settings.logo = await saveUploadedBuffer(req.files.logo[0], 'settings', 600);
-          delete data.logo;
+      if (filesByField.logo?.[0]) {
+        settings.logo = await saveUploadedBuffer(filesByField.logo[0], 'settings', 600);
+        delete data.logo;
+      }
+      if (filesByField.logoWhite?.[0]) {
+        settings.logoWhite = await saveUploadedBuffer(filesByField.logoWhite[0], 'settings', 600);
+        delete data.logoWhite;
+      }
+      if (filesByField.favicon?.[0]) {
+        settings.favicon = await saveUploadedBuffer(filesByField.favicon[0], 'settings', 128);
+        delete data.favicon;
+      }
+      if (!settings.homePhotos) settings.homePhotos = {};
+      if (filesByField.heroSlide1?.[0]) {
+        settings.homePhotos.heroSlide1 = await saveUploadedBuffer(filesByField.heroSlide1[0], 'home', 1920);
+      }
+      if (filesByField.heroSlide2?.[0]) {
+        settings.homePhotos.heroSlide2 = await saveUploadedBuffer(filesByField.heroSlide2[0], 'home', 1920);
+      }
+      if (filesByField.heroSlide3?.[0]) {
+        settings.homePhotos.heroSlide3 = await saveUploadedBuffer(filesByField.heroSlide3[0], 'home', 1920);
+      }
+      if (filesByField.ctaBanner?.[0]) {
+        settings.homePhotos.ctaBanner = await saveUploadedBuffer(filesByField.ctaBanner[0], 'home', 1920);
+      }
+
+      // Gestion de la section "À propos" (textes, valeurs, équipe, locaux + images)
+      if (data.about) {
+        const currentAbout = settings.about
+          ? settings.about.toObject
+            ? settings.about.toObject()
+            : settings.about
+          : {};
+        const incomingAbout = { ...data.about };
+        if (incomingAbout.presentationImage && String(incomingAbout.presentationImage).startsWith('blob:')) {
+          delete incomingAbout.presentationImage;
         }
-        if (req.files.logoWhite?.[0]) {
-          settings.logoWhite = await saveUploadedBuffer(req.files.logoWhite[0], 'settings', 600);
-          delete data.logoWhite;
+        if (Array.isArray(incomingAbout.team)) {
+          incomingAbout.team = incomingAbout.team
+            .filter((m) => m && (m.name || m.role))
+            .map((m, idx) => ({
+              ...m,
+              name: m.name || 'Membre',
+              role: m.role || 'Équipe B.C.A.',
+              photo: m.photo && !String(m.photo).startsWith('blob:') ? m.photo : currentAbout.team?.[idx]?.photo || '',
+            }));
         }
-        if (req.files.favicon?.[0]) {
-          settings.favicon = await saveUploadedBuffer(req.files.favicon[0], 'settings', 128);
-          delete data.favicon;
+        if (Array.isArray(incomingAbout.facilities)) {
+          incomingAbout.facilities = incomingAbout.facilities
+            .filter((f) => f && f.title)
+            .map((f, idx) => ({
+              ...f,
+              photo: f.photo && !String(f.photo).startsWith('blob:') ? f.photo : currentAbout.facilities?.[idx]?.photo || '',
+            }));
         }
-        if (!settings.homePhotos) settings.homePhotos = {};
-        if (req.files.heroSlide1?.[0]) {
-          settings.homePhotos.heroSlide1 = await saveUploadedBuffer(req.files.heroSlide1[0], 'home', 1920);
+        if (Array.isArray(incomingAbout.valuesItems)) {
+          incomingAbout.valuesItems = incomingAbout.valuesItems.filter((v) => v && (v.title || v.description));
+          if (incomingAbout.valuesItems.length > 0) {
+            incomingAbout.values = incomingAbout.valuesItems.map((v) => v.title).filter(Boolean);
+          }
         }
-        if (req.files.heroSlide2?.[0]) {
-          settings.homePhotos.heroSlide2 = await saveUploadedBuffer(req.files.heroSlide2[0], 'home', 1920);
+        settings.about = {
+          ...currentAbout,
+          ...incomingAbout,
+        };
+        delete data.about;
+      }
+
+      // Traitement des images uploadées pour "À propos" (présentation, équipe, locaux)
+      if (filesByField.aboutPresentationImage?.[0]) {
+        if (!settings.about) settings.about = {};
+        settings.about.presentationImage = await saveUploadedBuffer(filesByField.aboutPresentationImage[0], 'about', 1200);
+      }
+      for (const [fieldname, fileList] of Object.entries(filesByField)) {
+        if (fieldname.startsWith('teamPhoto_') && fileList?.[0]) {
+          const idx = Number(fieldname.replace('teamPhoto_', ''));
+          if (!Number.isNaN(idx) && settings.about?.team?.[idx]) {
+            settings.about.team[idx].photo = await saveUploadedBuffer(fileList[0], 'about', 600);
+          }
         }
-        if (req.files.heroSlide3?.[0]) {
-          settings.homePhotos.heroSlide3 = await saveUploadedBuffer(req.files.heroSlide3[0], 'home', 1920);
+        if (fieldname.startsWith('facilityPhoto_') && fileList?.[0]) {
+          const idx = Number(fieldname.replace('facilityPhoto_', ''));
+          if (!Number.isNaN(idx) && settings.about?.facilities?.[idx]) {
+            settings.about.facilities[idx].photo = await saveUploadedBuffer(fileList[0], 'about', 1000);
+          }
         }
-        if (req.files.ctaBanner?.[0]) {
-          settings.homePhotos.ctaBanner = await saveUploadedBuffer(req.files.ctaBanner[0], 'home', 1920);
-        }
+      }
+
+      if (data.stats) {
+        settings.stats = {
+          ...(settings.stats ? (settings.stats.toObject ? settings.stats.toObject() : settings.stats) : {}),
+          ...data.stats,
+        };
+        delete data.stats;
       }
 
       if (data.adPricing) {
@@ -195,6 +293,16 @@ export const settingsController = {
       }
 
       if (data.contact) {
+        if (typeof data.contact.mapEmbedUrl === 'string') {
+          const rawMap = data.contact.mapEmbedUrl.trim();
+          const iframeMatch = rawMap.match(/src=["']([^"']+)["']/i);
+          if (iframeMatch?.[1]) {
+            data.contact.mapEmbedUrl = iframeMatch[1];
+          } else if (rawMap.includes('!1d104500!2d1.3!3d35.37')) {
+            data.contact.mapEmbedUrl =
+              'https://maps.google.com/maps?q=Tiaret,Algeria&t=&z=14&ie=UTF8&iwloc=&output=embed';
+          }
+        }
         settings.contact = {
           ...(settings.contact ? (settings.contact.toObject ? settings.contact.toObject() : settings.contact) : {}),
           ...data.contact,

@@ -134,34 +134,34 @@ export const Home = () => {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             <div className="space-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold text-accent-400 block font-sans" dir="ltr">
-                <bdi>+500</bdi>
+                <bdi>{settings?.stats?.studentsCount || '+500'}</bdi>
               </span>
               <span className="text-xs sm:text-sm text-slate-300 font-medium">
-                {t('home.stat_students')}
+                {settings?.stats?.studentsLabel || t('home.stat_students')}
               </span>
             </div>
             <div className="space-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold text-accent-400 block font-sans" dir="ltr">
-                <bdi>25+</bdi>
+                <bdi>{settings?.stats?.coursesCount || '25+'}</bdi>
               </span>
               <span className="text-xs sm:text-sm text-slate-300 font-medium">
-                {t('home.stat_courses')}
+                {settings?.stats?.coursesLabel || t('home.stat_courses')}
               </span>
             </div>
             <div className="space-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold text-accent-400 block font-sans" dir="ltr">
-                <bdi>98%</bdi>
+                <bdi>{settings?.stats?.satisfactionRate || '98%'}</bdi>
               </span>
               <span className="text-xs sm:text-sm text-slate-300 font-medium">
-                {t('home.stat_satisfaction')}
+                {settings?.stats?.satisfactionLabel || t('home.stat_satisfaction')}
               </span>
             </div>
             <div className="space-y-1">
               <span className="text-3xl sm:text-4xl font-extrabold text-accent-400 block font-sans" dir="ltr">
-                <bdi>40+</bdi>
+                <bdi>{settings?.stats?.partnersCount || '40+'}</bdi>
               </span>
               <span className="text-xs sm:text-sm text-slate-300 font-medium">
-                {t('home.stat_partners')}
+                {settings?.stats?.partnersLabel || t('home.stat_partners')}
               </span>
             </div>
           </div>

@@ -21,15 +21,7 @@ router.put(
   '/',
   authenticate,
   authorize(ROLES.ADMIN),
-  multerUpload.fields([
-    { name: 'logo', maxCount: 1 },
-    { name: 'logoWhite', maxCount: 1 },
-    { name: 'favicon', maxCount: 1 },
-    { name: 'heroSlide1', maxCount: 1 },
-    { name: 'heroSlide2', maxCount: 1 },
-    { name: 'heroSlide3', maxCount: 1 },
-    { name: 'ctaBanner', maxCount: 1 },
-  ]),
+  multerUpload.any(),
   settingsController.updateSettings
 );
 

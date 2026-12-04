@@ -140,8 +140,16 @@ export const Contact = () => {
     email: 'contact@bca-tiaret.dz',
     whatsappNumber: '213550000000',
     openingHours: 'Du Samedi au Jeudi : 08h30 - 17h00',
+    closedDays: 'Vendredi : Fermé',
     mapEmbedUrl: 'https://maps.google.com/maps?q=Tiaret,Algeria&t=&z=14&ie=UTF8&iwloc=&output=embed',
   };
+
+  const resolvedMapUrl =
+    contactInfo.mapEmbedUrl && !contactInfo.mapEmbedUrl.includes('!1d104500!2d1.3!3d35.37')
+      ? contactInfo.mapEmbedUrl
+      : `https://maps.google.com/maps?q=${encodeURIComponent(
+          `${contactInfo.address || 'Tiaret'}, ${contactInfo.commune || 'Tiaret'}, Algérie`
+        )}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
 
   const socialLinks = settings?.socialLinks || {};
 
@@ -349,8 +357,14 @@ export const Contact = () => {
                   <Clock className="w-5 h-5 text-amber-500 mr-3 shrink-0 mt-0.5" />
                   <div>
                     <span className="font-bold text-slate-900 block">Jours d'accueil</span>
-                    <span className="text-slate-600">{contactInfo.openingHours}</span>
-                    <span className="text-slate-400 block text-xs mt-0.5">Vendredi : Fermé</span>
+                    <span className="text-slate-600" dir="ltr">
+                      <bdi>{contactInfo.openingHours}</bdi>
+                    </span>
+                    {contactInfo.closedDays !== '' && (
+                      <span className="text-slate-400 block text-xs mt-0.5">
+                        {contactInfo.closedDays ?? 'Vendredi : Fermé'}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -417,10 +431,7 @@ export const Contact = () => {
               <div className="aspect-[4/3] w-full bg-slate-200">
                 <iframe
                   title="Plan d'accès B.C.A. Tiaret"
-                  src={
-                    contactInfo.mapEmbedUrl ||
-                    'https://maps.google.com/maps?q=Tiaret,Algeria&t=&z=14&ie=UTF8&iwloc=&output=embed'
-                  }
+                  src={resolvedMapUrl}
                   className="w-full h-full border-0"
                   allowFullScreen=""
                   loading="lazy"

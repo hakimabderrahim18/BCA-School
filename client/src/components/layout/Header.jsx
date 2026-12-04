@@ -13,14 +13,20 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSettings } from '../../context/SettingsContext';
 import { Button } from '../common/Button';
 
 export const Header = () => {
   const { t, i18n } = useTranslation();
   const { user, isAuthenticated, logout } = useAuth();
+  const { settings } = useSettings();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
+
+  const topPhone = settings?.contact?.phone1 || t('topbar.phone');
+  const topHours = settings?.contact?.openingHours || t('topbar.hours');
+  const cleanPhoneHref = String(topPhone).replace(/[\s.-]/g, '');
 
   // Détecte le défilement pour ajouter une ombre portée moderne à la navbar
   useEffect(() => {
@@ -61,19 +67,19 @@ export const Header = () => {
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-6">
             <a
-              href="tel:+213550000000"
+              href={`tel:${cleanPhoneHref}`}
               className="flex items-center gap-1.5 hover:text-white transition"
               dir="ltr"
             >
               <Phone className="w-3.5 h-3.5 text-accent-400" />
               <span>
-                <bdi dir="ltr">{t('topbar.phone')}</bdi>
+                <bdi dir="ltr">{topPhone}</bdi>
               </span>
             </a>
             <div className="hidden sm:flex items-center gap-1.5 text-slate-400">
               <Clock className="w-3.5 h-3.5 text-accent-400" />
               <span>
-                <bdi dir="ltr">{t('topbar.hours')}</bdi>
+                <bdi dir="ltr">{topHours}</bdi>
               </span>
             </div>
           </div>

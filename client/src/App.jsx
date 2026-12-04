@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
+import { SettingsProvider } from './context/SettingsContext';
 import { PublicLayout } from './components/layout/PublicLayout';
 import { ProtectedRoute } from './components/admin/ProtectedRoute';
 import { Button } from './components/common/Button';
@@ -111,7 +112,8 @@ export default function App() {
     <HelmetProvider>
       <ErrorBoundary>
         <AuthProvider>
-          <ToastProvider>
+          <SettingsProvider>
+            <ToastProvider>
             <Suspense fallback={<PageLoader />}>
             <Routes>
               {/* ========================================================= */}
@@ -184,6 +186,7 @@ export default function App() {
             </Routes>
           </Suspense>
         </ToastProvider>
+          </SettingsProvider>
       </AuthProvider>
     </ErrorBoundary>
   </HelmetProvider>

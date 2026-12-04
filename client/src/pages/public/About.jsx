@@ -54,13 +54,17 @@ export const About = () => {
       <section className="bg-brand-950 text-white py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <span className="inline-block px-3 py-1 rounded-full bg-accent-500/20 text-accent-400 border border-accent-400/30 text-xs font-bold uppercase tracking-wider">
-            {t('about.history_tag', 'Notre Histoire & Notre Vocation')}
+            {about.heroTag || t('about.history_tag', 'Notre Histoire & Notre Vocation')}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
-            {t('about.history_title', 'Le Centre B.C.A. à Tiaret')}
+            {about.heroTitle || t('about.history_title', 'Le Centre B.C.A. à Tiaret')}
           </h1>
           <p className="max-w-2xl mx-auto text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            {t('about.history_desc', "Pôle d'excellence en formation professionnelle continue et solutions globales de communication pour particuliers, entreprises et institutions de la région.")}
+            {about.heroDescription ||
+              t(
+                'about.history_desc',
+                "Pôle d'excellence en formation professionnelle continue et solutions globales de communication pour particuliers, entreprises et institutions de la région."
+              )}
           </p>
         </div>
       </section>
@@ -71,10 +75,10 @@ export const About = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
               <span className="text-xs font-bold uppercase tracking-wider text-brand-600 block">
-                {t('about.who_tag', 'Qui Sommes-Nous ?')}
+                {about.whoTag || t('about.who_tag', 'Qui Sommes-Nous ?')}
               </span>
               <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
-                {t('about.who_title', 'Un Centre Moderne Ancré au Cœur de la Dynamique de Tiaret')}
+                {about.whoTitle || t('about.who_title', 'Un Centre Moderne Ancré au Cœur de la Dynamique de Tiaret')}
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
                 {about.presentation ||
@@ -89,7 +93,7 @@ export const About = () => {
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                   <div className="flex items-center gap-2 font-bold text-slate-900 text-sm mb-1">
                     <Target className="w-4 h-4 text-brand-600" />
-                    <span>{t('about.mission_title', 'Notre Mission')}</span>
+                    <span>{about.missionTitle || t('about.mission_title', 'Notre Mission')}</span>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
                     {about.mission || t('about.mission_default', 'Transmettre des compétences concrètes et certifiées facilitant l’insertion professionnelle et la performance économique.')}
@@ -99,10 +103,11 @@ export const About = () => {
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                   <div className="flex items-center gap-2 font-bold text-slate-900 text-sm mb-1">
                     <Award className="w-4 h-4 text-accent-500" />
-                    <span>{t('about.quality_title', 'Agrément & Qualité')}</span>
+                    <span>{about.qualityTitle || t('about.quality_title', 'Agrément & Qualité')}</span>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed">
-                    {t('about.quality_desc', 'Formations certifiantes reconnues avec délivrance d’attestations de réussite et suivi post-formation.')}
+                    {about.qualityDescription ||
+                      t('about.quality_desc', 'Formations certifiantes reconnues avec délivrance d’attestations de réussite et suivi post-formation.')}
                   </p>
                 </div>
               </div>
@@ -111,15 +116,20 @@ export const About = () => {
             <div className="relative">
               <div className="aspect-[4/3] rounded-2xl overflow-hidden shadow-card border border-slate-200">
                 <img
-                  src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80"
+                  src={getImageUrl(
+                    about.presentationImage,
+                    'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80'
+                  )}
                   alt="Équipe B.C.A. Tiaret"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="absolute -bottom-6 -start-6 bg-brand-950 text-white p-6 rounded-2xl shadow-xl hidden sm:block max-w-xs border border-brand-800">
-                <span className="text-2xl font-extrabold text-accent-400 block font-sans">{t('about.trainees_count', '+500')}</span>
+                <span className="text-2xl font-extrabold text-accent-400 block font-sans" dir="ltr">
+                  <bdi>{about.traineesCount || t('about.trainees_count', '+500')}</bdi>
+                </span>
                 <span className="text-xs text-slate-300 font-medium leading-snug">
-                  {t('about.trainees_desc', 'Stagiaires diplômés et formés avec succès au centre B.C.A.')}
+                  {about.traineesLabel || t('about.trainees_desc', 'Stagiaires diplômés et formés avec succès au centre B.C.A.')}
                 </span>
               </div>
             </div>
@@ -140,12 +150,24 @@ export const About = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {(about.values || [
-              'Excellence pédagogique',
-              'Pratique orientée marché',
-              'Écoute & Proximité',
-              'Innovation continue',
-            ]).map((value, idx) => (
+            {(about.valuesItems?.length > 0
+              ? about.valuesItems
+              : (about.values?.length > 0
+                  ? about.values
+                  : [
+                      'Excellence pédagogique',
+                      'Pratique orientée marché',
+                      'Écoute & Proximité',
+                      'Innovation continue',
+                    ]
+                ).map((v) => ({
+                  title: v,
+                  description: t(
+                    'about.values_desc',
+                    'Chaque cours et chaque prestation sont conçus avec rigueur pour garantir des résultats mesurables.'
+                  ),
+                }))
+            ).map((valueItem, idx) => (
               <div
                 key={idx}
                 className="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-soft text-center space-y-3"
@@ -153,9 +175,10 @@ export const About = () => {
                 <div className="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto">
                   <CheckCircle className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-bold text-slate-900">{value}</h3>
+                <h3 className="text-base font-bold text-slate-900">{valueItem.title}</h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  {t('about.values_desc', 'Chaque cours et chaque prestation sont conçus avec rigueur pour garantir des résultats mesurables.')}
+                  {valueItem.description ||
+                    t('about.values_desc', 'Chaque cours et chaque prestation sont conçus avec rigueur pour garantir des résultats mesurables.')}
                 </p>
               </div>
             ))}
@@ -240,41 +263,50 @@ export const About = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
-              <img
-                src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80"
-                alt="Laboratoire informatique"
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-5">
-                <h3 className="font-bold text-sm text-slate-900">{t('about.lab_title', 'Laboratoire Informatique & Web')}</h3>
-                <p className="text-xs text-slate-500 mt-1">{t('about.lab_desc', "PC haute performance équipés des suites Adobe, logiciels de comptabilité et environnements de codage.")}</p>
+            {(about.facilities?.length > 0
+              ? about.facilities
+              : [
+                  {
+                    title: t('about.lab_title', 'Laboratoire Informatique & Web'),
+                    description: t(
+                      'about.lab_desc',
+                      'PC haute performance équipés des suites Adobe, logiciels de comptabilité et environnements de codage.'
+                    ),
+                    photo: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+                  },
+                  {
+                    title: t('about.conf_title', 'Salle de Conférence & Réunions'),
+                    description: t(
+                      'about.conf_desc',
+                      "Espace modulable avec vidéoprojecteur interactif pour séminaires d'entreprises et soutenances."
+                    ),
+                    photo: 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80',
+                  },
+                  {
+                    title: t('about.studio_title', 'Studio Graphique & Audiovisuel'),
+                    description: t(
+                      'about.studio_desc',
+                      'Tablettes graphiques, caméras 4K, micros professionnels et éclairages studio pour la création de contenu.'
+                    ),
+                    photo: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80',
+                  },
+                ]
+            ).map((fac, idx) => (
+              <div key={idx} className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
+                <img
+                  src={getImageUrl(
+                    fac.photo,
+                    'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80'
+                  )}
+                  alt={fac.title}
+                  className="w-full h-48 object-cover"
+                />
+                <div className="p-5">
+                  <h3 className="font-bold text-sm text-slate-900">{fac.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1">{fac.description}</p>
+                </div>
               </div>
-            </div>
-
-            <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
-              <img
-                src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=800&q=80"
-                alt="Salle de conférence"
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-5">
-                <h3 className="font-bold text-sm text-slate-900">{t('about.conf_title', 'Salle de Conférence & Réunions')}</h3>
-                <p className="text-xs text-slate-500 mt-1">{t('about.conf_desc', "Espace modulable avec vidéoprojecteur interactif pour séminaires d'entreprises et soutenances.")}</p>
-              </div>
-            </div>
-
-            <div className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm">
-              <img
-                src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=800&q=80"
-                alt="Espace d'accueil et coworking"
-                className="w-full h-48 object-cover"
-              />
-              <div className="p-5">
-                <h3 className="font-bold text-sm text-slate-900">{t('about.studio_title', 'Studio Graphique & Audiovisuel')}</h3>
-                <p className="text-xs text-slate-500 mt-1">{t('about.studio_desc', "Tablettes graphiques, caméras 4K, micros professionnels et éclairages studio pour la création de contenu.")}</p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>

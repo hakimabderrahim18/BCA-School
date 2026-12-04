@@ -33,14 +33,25 @@ const siteSettingsSchema = new mongoose.Schema(
       email: { type: String, default: 'contact@bca-tiaret.dz' },
       whatsappNumber: { type: String, default: '213550000000' },
       openingHours: { type: String, default: 'Du Samedi au Jeudi : 08h30 - 17h00' },
+      closedDays: { type: String, default: 'Vendredi : Fermé' },
       mapCoordinates: {
         lat: { type: Number, default: 35.371 },
         lng: { type: Number, default: 1.317 },
       },
       mapEmbedUrl: {
         type: String,
-        default: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d104500!2d1.3!3d35.37',
+        default: 'https://maps.google.com/maps?q=Tiaret,Algeria&t=&z=14&ie=UTF8&iwloc=&output=embed',
       },
+    },
+    stats: {
+      studentsCount: { type: String, default: '+500' },
+      studentsLabel: { type: String, default: 'Stagiaires Formés' },
+      coursesCount: { type: String, default: '25+' },
+      coursesLabel: { type: String, default: 'Modules Pratiques' },
+      satisfactionRate: { type: String, default: '98%' },
+      satisfactionLabel: { type: String, default: 'Taux de Satisfaction' },
+      partnersCount: { type: String, default: '40+' },
+      partnersLabel: { type: String, default: 'Entreprises Partenaires' },
     },
     socialLinks: {
       facebook: { type: String, default: 'https://facebook.com/bca.tiaret' },
@@ -50,6 +61,18 @@ const siteSettingsSchema = new mongoose.Schema(
       tiktok: { type: String, default: '' },
     },
     about: {
+      heroTag: { type: String, default: 'Notre Histoire & Notre Vocation' },
+      heroTitle: { type: String, default: 'Le Centre B.C.A. à Tiaret' },
+      heroDescription: {
+        type: String,
+        default:
+          "Pôle d'excellence en formation professionnelle continue et solutions globales de communication pour particuliers, entreprises et institutions de la région.",
+      },
+      whoTag: { type: String, default: 'Qui Sommes-Nous ?' },
+      whoTitle: {
+        type: String,
+        default: 'Un Centre Moderne Ancré au Cœur de la Dynamique de Tiaret',
+      },
       presentation: {
         type: String,
         default: 'B.C.A. est un pôle d’excellence dédié à la formation professionnelle continue et aux solutions de communication globales pour les entreprises, associations et particuliers de la région de Tiaret.',
@@ -58,14 +81,35 @@ const siteSettingsSchema = new mongoose.Schema(
         type: String,
         default: 'Fondé pour répondre aux besoins grandissants de compétences numériques, linguistiques et managériales, le centre B.C.A. s’est imposé comme un acteur clé du développement économique et pédagogique local.',
       },
+      missionTitle: { type: String, default: 'Notre Mission' },
       mission: {
         type: String,
         default: 'Donner à chacun les clés de la réussite à travers des formations pratiques certifiantes et accompagner les organisations dans leur rayonnement local et national.',
       },
+      qualityTitle: { type: String, default: 'Agrément & Qualité' },
+      qualityDescription: {
+        type: String,
+        default: 'Formations certifiantes reconnues avec délivrance d’attestations de réussite et suivi post-formation.',
+      },
+      presentationImage: {
+        type: String,
+        default: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80',
+      },
+      traineesCount: { type: String, default: '+500' },
+      traineesLabel: {
+        type: String,
+        default: 'Stagiaires diplômés et formés avec succès au centre B.C.A.',
+      },
       values: {
         type: [String],
-        default: ['Excellence pédagogique', 'Innovation & Pratique', 'Engagement local', 'Accompagnement personnalisé'],
+        default: ['Excellence et Rigueur', 'Pédagogie 100% Pratique', 'Engagement Régional', 'Innovation Continue'],
       },
+      valuesItems: [
+        {
+          title: { type: String, default: '' },
+          description: { type: String, default: '' },
+        },
+      ],
       team: [
         {
           name: { type: String, required: true },
