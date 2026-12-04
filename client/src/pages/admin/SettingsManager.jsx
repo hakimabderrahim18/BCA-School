@@ -121,6 +121,41 @@ const DEFAULT_ABOUT = {
   facilities: DEFAULT_FACILITIES,
 };
 
+const DEFAULT_HOME_SLIDES = {
+  slide1: {
+    tag: 'Centre de Formation Agréé B.C.A.',
+    title: 'Formez-vous aux Métiers d’Avenir à Tiaret',
+    subtitle:
+      'Infographie, Développement Web, Langues & Comptabilité. Des cursus 100% pratiques animés par des professionnels reconnus.',
+    btn1Text: "S'inscrire à une formation",
+    btn2Text: 'Nous contacter',
+  },
+  slide2: {
+    tag: 'Agence de Communication & Médias',
+    title: 'Propulsez l’Image et la Visibilité de Votre Entreprise',
+    subtitle:
+      'Création d’identités visuelles percutantes, spots publicitaires vidéo 4K et gestion professionnelle de vos réseaux sociaux.',
+    btn1Text: 'Découvrir nos prestations',
+    btn2Text: 'Demander un devis gratuit',
+  },
+  slide3: {
+    tag: 'Portail d’Information & Annuaire Local',
+    title: 'Toute l’Actualité et les Événements de la Wilaya de Tiaret',
+    subtitle:
+      'Agenda culturel et professionnel, petites annonces vérifiées et vitrine publicitaire pour les commerçants et acteurs régionaux.',
+    btn1Text: 'Consulter l’agenda',
+    btn2Text: 'Espace Annonceurs',
+  },
+  cta: {
+    tag: 'Rejoignez B.C.A.',
+    title: 'Prêt à Développer Vos Compétences ou Accélérer Votre Entreprise ?',
+    subtitle:
+      'Inscrivez-vous dès aujourd’hui à nos prochaines sessions de formation ou contactez notre équipe pour concevoir votre stratégie de communication sur-mesure.',
+    btn1Text: 'Consulter nos formations',
+    btn2Text: 'Contacter un conseiller',
+  },
+};
+
 export const SettingsManager = () => {
   const { showToast } = useToast();
   const { refreshSettings } = useSettings();
@@ -141,6 +176,7 @@ export const SettingsManager = () => {
       heroSlide3: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80',
       ctaBanner: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80',
     },
+    homeSlides: DEFAULT_HOME_SLIDES,
     contact: {
       address: 'Cité Administrative, Boulevard Principal, Tiaret',
       commune: 'Tiaret',
@@ -234,6 +270,12 @@ export const SettingsManager = () => {
               heroSlide3: d.homePhotos?.heroSlide3 || 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80',
               ctaBanner: d.homePhotos?.ctaBanner || 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80',
             },
+            homeSlides: {
+              slide1: { ...DEFAULT_HOME_SLIDES.slide1, ...(d.homeSlides?.slide1 || {}) },
+              slide2: { ...DEFAULT_HOME_SLIDES.slide2, ...(d.homeSlides?.slide2 || {}) },
+              slide3: { ...DEFAULT_HOME_SLIDES.slide3, ...(d.homeSlides?.slide3 || {}) },
+              cta: { ...DEFAULT_HOME_SLIDES.cta, ...(d.homeSlides?.cta || {}) },
+            },
             adPricing: {
               bannerHomeTop: d.adPricing?.bannerHomeTop || '25 000 DA / mois',
               bannerHomeMiddle: d.adPricing?.bannerHomeMiddle || '18 000 DA / mois',
@@ -325,6 +367,7 @@ export const SettingsManager = () => {
       if (settings.adPricing) data.append('adPricing', JSON.stringify(settings.adPricing));
       if (settings.seo) data.append('seo', JSON.stringify(settings.seo));
       if (settings.homePhotos) data.append('homePhotos', JSON.stringify(settings.homePhotos));
+      if (settings.homeSlides) data.append('homeSlides', JSON.stringify(settings.homeSlides));
       if (settings.stats) data.append('stats', JSON.stringify(settings.stats));
       if (settings.about) data.append('about', JSON.stringify(settings.about));
 
@@ -355,6 +398,19 @@ export const SettingsManager = () => {
     } finally {
       setSaving(false);
     }
+  };
+
+  const updateSlideField = (slideKey, field, value) => {
+    setSettings((prev) => ({
+      ...prev,
+      homeSlides: {
+        ...(prev.homeSlides || DEFAULT_HOME_SLIDES),
+        [slideKey]: {
+          ...((prev.homeSlides && prev.homeSlides[slideKey]) || DEFAULT_HOME_SLIDES[slideKey]),
+          [field]: value,
+        },
+      },
+    }));
   };
 
   if (loading) {
@@ -433,6 +489,37 @@ export const SettingsManager = () => {
                 }
                 placeholder="https://..."
               />
+              <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                <span className="text-xs font-bold text-slate-700 block">Textes de la Diapositive 1</span>
+                <Input
+                  label="Badge (Sur-titre)"
+                  value={settings.homeSlides?.slide1?.tag || ''}
+                  onChange={(e) => updateSlideField('slide1', 'tag', e.target.value)}
+                />
+                <Input
+                  label="Titre principal"
+                  value={settings.homeSlides?.slide1?.title || ''}
+                  onChange={(e) => updateSlideField('slide1', 'title', e.target.value)}
+                />
+                <Textarea
+                  label="Sous-titre / Description"
+                  value={settings.homeSlides?.slide1?.subtitle || ''}
+                  onChange={(e) => updateSlideField('slide1', 'subtitle', e.target.value)}
+                  rows={2}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <Input
+                    label="Bouton principal"
+                    value={settings.homeSlides?.slide1?.btn1Text || ''}
+                    onChange={(e) => updateSlideField('slide1', 'btn1Text', e.target.value)}
+                  />
+                  <Input
+                    label="Bouton secondaire"
+                    value={settings.homeSlides?.slide1?.btn2Text || ''}
+                    onChange={(e) => updateSlideField('slide1', 'btn2Text', e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Slide 2 : Agence & Médias */}
@@ -444,7 +531,7 @@ export const SettingsManager = () => {
                 <span className="text-[11px] text-slate-400">1920 x 800px recommandé</span>
               </div>
               <p className="text-xs text-slate-600">
-                Arrière-plan du slide communication : <em>"Propulsez l'Image et la Visibilité de Votre Entreprise"</em>.
+                Arrière-plan et textes du slide communication : <em>"{settings.homeSlides?.slide2?.title || DEFAULT_HOME_SLIDES.slide2.title}"</em>.
               </p>
               <ImageUploader
                 value={settings.homePhotos?.heroSlide2}
@@ -468,6 +555,37 @@ export const SettingsManager = () => {
                 }
                 placeholder="https://..."
               />
+              <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                <span className="text-xs font-bold text-slate-700 block">Textes de la Diapositive 2</span>
+                <Input
+                  label="Badge (Sur-titre)"
+                  value={settings.homeSlides?.slide2?.tag || ''}
+                  onChange={(e) => updateSlideField('slide2', 'tag', e.target.value)}
+                />
+                <Input
+                  label="Titre principal"
+                  value={settings.homeSlides?.slide2?.title || ''}
+                  onChange={(e) => updateSlideField('slide2', 'title', e.target.value)}
+                />
+                <Textarea
+                  label="Sous-titre / Description"
+                  value={settings.homeSlides?.slide2?.subtitle || ''}
+                  onChange={(e) => updateSlideField('slide2', 'subtitle', e.target.value)}
+                  rows={2}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <Input
+                    label="Bouton principal"
+                    value={settings.homeSlides?.slide2?.btn1Text || ''}
+                    onChange={(e) => updateSlideField('slide2', 'btn1Text', e.target.value)}
+                  />
+                  <Input
+                    label="Bouton secondaire"
+                    value={settings.homeSlides?.slide2?.btn2Text || ''}
+                    onChange={(e) => updateSlideField('slide2', 'btn2Text', e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Slide 3 : Portail & Agenda */}
@@ -479,7 +597,7 @@ export const SettingsManager = () => {
                 <span className="text-[11px] text-slate-400">1920 x 800px recommandé</span>
               </div>
               <p className="text-xs text-slate-600">
-                Arrière-plan du slide portail : <em>"Toute l'Actualité et les Événements de la Wilaya de Tiaret"</em>.
+                Arrière-plan et textes du slide portail : <em>"{settings.homeSlides?.slide3?.title || DEFAULT_HOME_SLIDES.slide3.title}"</em>.
               </p>
               <ImageUploader
                 value={settings.homePhotos?.heroSlide3}
@@ -503,6 +621,37 @@ export const SettingsManager = () => {
                 }
                 placeholder="https://..."
               />
+              <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                <span className="text-xs font-bold text-slate-700 block">Textes de la Diapositive 3</span>
+                <Input
+                  label="Badge (Sur-titre)"
+                  value={settings.homeSlides?.slide3?.tag || ''}
+                  onChange={(e) => updateSlideField('slide3', 'tag', e.target.value)}
+                />
+                <Input
+                  label="Titre principal"
+                  value={settings.homeSlides?.slide3?.title || ''}
+                  onChange={(e) => updateSlideField('slide3', 'title', e.target.value)}
+                />
+                <Textarea
+                  label="Sous-titre / Description"
+                  value={settings.homeSlides?.slide3?.subtitle || ''}
+                  onChange={(e) => updateSlideField('slide3', 'subtitle', e.target.value)}
+                  rows={2}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <Input
+                    label="Bouton principal"
+                    value={settings.homeSlides?.slide3?.btn1Text || ''}
+                    onChange={(e) => updateSlideField('slide3', 'btn1Text', e.target.value)}
+                  />
+                  <Input
+                    label="Bouton secondaire"
+                    value={settings.homeSlides?.slide3?.btn2Text || ''}
+                    onChange={(e) => updateSlideField('slide3', 'btn2Text', e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* CTA Banner : Appel à l'action */}
@@ -514,7 +663,7 @@ export const SettingsManager = () => {
                 <span className="text-[11px] text-slate-400">1920 x 600px recommandé</span>
               </div>
               <p className="text-xs text-slate-600">
-                Visuel d'arrière-plan du grand bandeau final : <em>"Prêt à Développer Vos Compétences ou Accélérer Votre Entreprise ?"</em>.
+                Visuel et textes du grand bandeau final : <em>"{settings.homeSlides?.cta?.title || DEFAULT_HOME_SLIDES.cta.title}"</em>.
               </p>
               <ImageUploader
                 value={settings.homePhotos?.ctaBanner}
@@ -538,6 +687,37 @@ export const SettingsManager = () => {
                 }
                 placeholder="https://..."
               />
+              <div className="pt-3 border-t border-slate-200/80 space-y-2.5">
+                <span className="text-xs font-bold text-slate-700 block">Textes de la Bannière CTA</span>
+                <Input
+                  label="Badge (Sur-titre)"
+                  value={settings.homeSlides?.cta?.tag || ''}
+                  onChange={(e) => updateSlideField('cta', 'tag', e.target.value)}
+                />
+                <Input
+                  label="Titre principal"
+                  value={settings.homeSlides?.cta?.title || ''}
+                  onChange={(e) => updateSlideField('cta', 'title', e.target.value)}
+                />
+                <Textarea
+                  label="Sous-titre / Description"
+                  value={settings.homeSlides?.cta?.subtitle || ''}
+                  onChange={(e) => updateSlideField('cta', 'subtitle', e.target.value)}
+                  rows={2}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <Input
+                    label="Bouton principal"
+                    value={settings.homeSlides?.cta?.btn1Text || ''}
+                    onChange={(e) => updateSlideField('cta', 'btn1Text', e.target.value)}
+                  />
+                  <Input
+                    label="Bouton secondaire"
+                    value={settings.homeSlides?.cta?.btn2Text || ''}
+                    onChange={(e) => updateSlideField('cta', 'btn2Text', e.target.value)}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>

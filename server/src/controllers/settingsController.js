@@ -147,6 +147,7 @@ export const settingsController = {
         'seo',
         'colors',
         'homePhotos',
+        'homeSlides',
       ];
       jsonFields.forEach((field) => {
         if (typeof data[field] === 'string') {
@@ -274,6 +275,21 @@ export const settingsController = {
             settings.about.facilities[idx].photo = await saveUploadedBuffer(fileList[0], 'about', 1000);
           }
         }
+      }
+
+      if (data.homeSlides) {
+        const currentSlides = settings.homeSlides
+          ? settings.homeSlides.toObject
+            ? settings.homeSlides.toObject()
+            : settings.homeSlides
+          : {};
+        settings.homeSlides = {
+          slide1: { ...(currentSlides.slide1 || {}), ...(data.homeSlides.slide1 || {}) },
+          slide2: { ...(currentSlides.slide2 || {}), ...(data.homeSlides.slide2 || {}) },
+          slide3: { ...(currentSlides.slide3 || {}), ...(data.homeSlides.slide3 || {}) },
+          cta: { ...(currentSlides.cta || {}), ...(data.homeSlides.cta || {}) },
+        };
+        delete data.homeSlides;
       }
 
       if (data.stats) {

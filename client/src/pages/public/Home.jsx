@@ -126,6 +126,7 @@ export const Home = () => {
         onOpenPreInscription={() => setIsPreInscriptionOpen(true)}
         onOpenQuote={() => setIsQuoteOpen(true)}
         homePhotos={settings?.homePhotos}
+        homeSlides={settings?.homeSlides}
       />
 
       {/* 2. Bandeau Chiffres Clés & Avantages */}
@@ -522,13 +523,13 @@ export const Home = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-brand-950/95 via-brand-950/85 to-brand-900/90 pointer-events-none" />
         <div className="relative z-10 max-w-5xl mx-auto px-4 text-center space-y-6">
           <span className="inline-block px-3 py-1 rounded-full bg-accent-500/20 text-accent-400 border border-accent-400/30 text-xs font-bold uppercase tracking-wider">
-            {t('home.cta_tag', 'Rejoignez B.C.A.')}
+            {settings?.homeSlides?.cta?.tag || t('home.cta_tag', 'Rejoignez B.C.A.')}
           </span>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            {t('home.cta_title', 'Prêt à Développer Vos Compétences ou Accélérer Votre Entreprise ?')}
+            {settings?.homeSlides?.cta?.title || t('home.cta_title', 'Prêt à Développer Vos Compétences ou Accélérer Votre Entreprise ?')}
           </h2>
           <p className="text-sm sm:text-base text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            {t('home.cta_desc', 'Inscrivez-vous dès aujourd’hui à nos prochaines sessions de formation ou contactez notre équipe pour concevoir votre stratégie de communication sur-mesure.')}
+            {settings?.homeSlides?.cta?.subtitle || t('home.cta_desc', 'Inscrivez-vous dès aujourd’hui à nos prochaines sessions de formation ou contactez notre équipe pour concevoir votre stratégie de communication sur-mesure.')}
           </p>
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Button
@@ -537,7 +538,7 @@ export const Home = () => {
               size="lg"
               leftIcon={<Sparkles className="w-4 h-4" />}
             >
-              {t('home.cta_btn1', 'Consulter nos formations')}
+              {settings?.homeSlides?.cta?.btn1Text || t('home.cta_btn1', 'Consulter nos formations')}
             </Button>
             <Button
               to="/contact"
@@ -545,7 +546,7 @@ export const Home = () => {
               size="lg"
               className="border-white text-white hover:bg-white/10"
             >
-              {t('home.cta_btn2', 'Contacter un conseiller')}
+              {settings?.homeSlides?.cta?.btn2Text || t('home.cta_btn2', 'Contacter un conseiller')}
             </Button>
           </div>
         </div>

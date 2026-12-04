@@ -5,46 +5,52 @@ import { ChevronLeft, ChevronRight, Sparkles, ArrowRight } from 'lucide-react';
 import { Button } from '../common/Button';
 import { getImageUrl } from '../../utils/imageUrl';
 
-export const HeroSlider = ({ onOpenPreInscription, onOpenQuote, homePhotos }) => {
+export const HeroSlider = ({ onOpenPreInscription, onOpenQuote, homePhotos, homeSlides }) => {
   const { t } = useTranslation();
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const slides = [
     {
       id: 1,
-      tag: t('slider.slide1_tag', 'Centre de Formation Agréé B.C.A.'),
-      title: t('slider.slide1_title', 'Formez-vous aux Métiers d’Avenir à Tiaret'),
-      subtitle: t('slider.slide1_desc', 'Infographie, Développement Web, Langues & Comptabilité. Des cursus 100% pratiques animés par des professionnels reconnus.'),
+      tag: homeSlides?.slide1?.tag || t('slider.slide1_tag', 'Centre de Formation Agréé B.C.A.'),
+      title: homeSlides?.slide1?.title || t('slider.slide1_title', 'Formez-vous aux Métiers d’Avenir à Tiaret'),
+      subtitle:
+        homeSlides?.slide1?.subtitle ||
+        t('slider.slide1_desc', 'Infographie, Développement Web, Langues & Comptabilité. Des cursus 100% pratiques animés par des professionnels reconnus.'),
       image: getImageUrl(
         homePhotos?.heroSlide1,
         'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?auto=format&fit=crop&w=1920&q=80'
       ),
-      primaryBtn: { text: t('slider.slide1_btn1', "S'inscrire à une formation"), to: '/formations' },
-      secondaryBtn: { text: t('slider.slide1_btn2', 'Nous contacter'), to: '/contact' },
+      primaryBtn: { text: homeSlides?.slide1?.btn1Text || t('slider.slide1_btn1', "S'inscrire à une formation"), to: '/formations' },
+      secondaryBtn: { text: homeSlides?.slide1?.btn2Text || t('slider.slide1_btn2', 'Nous contacter'), to: '/contact' },
     },
     {
       id: 2,
-      tag: t('slider.slide2_tag', 'Agence de Communication & Médias'),
-      title: t('slider.slide2_title', 'Propulsez l’Image et la Visibilité de Votre Entreprise'),
-      subtitle: t('slider.slide2_desc', 'Création d’identités visuelles percutantes, spots publicitaires vidéo 4K et gestion professionnelle de vos réseaux sociaux.'),
+      tag: homeSlides?.slide2?.tag || t('slider.slide2_tag', 'Agence de Communication & Médias'),
+      title: homeSlides?.slide2?.title || t('slider.slide2_title', 'Propulsez l’Image et la Visibilité de Votre Entreprise'),
+      subtitle:
+        homeSlides?.slide2?.subtitle ||
+        t('slider.slide2_desc', 'Création d’identités visuelles percutantes, spots publicitaires vidéo 4K et gestion professionnelle de vos réseaux sociaux.'),
       image: getImageUrl(
         homePhotos?.heroSlide2,
         'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=1920&q=80'
       ),
-      primaryBtn: { text: t('slider.slide2_btn1', 'Découvrir nos prestations'), to: '/prestations' },
-      secondaryBtn: { text: t('slider.slide2_btn2', 'Demander un devis gratuit'), to: '/contact' },
+      primaryBtn: { text: homeSlides?.slide2?.btn1Text || t('slider.slide2_btn1', 'Découvrir nos prestations'), to: '/prestations' },
+      secondaryBtn: { text: homeSlides?.slide2?.btn2Text || t('slider.slide2_btn2', 'Demander un devis gratuit'), to: '/contact' },
     },
     {
       id: 3,
-      tag: t('slider.slide3_tag', 'Portail d’Information & Annuaire Local'),
-      title: t('slider.slide3_title', 'Toute l’Actualité et les Événements de la Wilaya de Tiaret'),
-      subtitle: t('slider.slide3_desc', 'Agenda culturel et professionnel, petites annonces vérifiées et vitrine publicitaire pour les commerçants et acteurs régionaux.'),
+      tag: homeSlides?.slide3?.tag || t('slider.slide3_tag', 'Portail d’Information & Annuaire Local'),
+      title: homeSlides?.slide3?.title || t('slider.slide3_title', 'Toute l’Actualité et les Événements de la Wilaya de Tiaret'),
+      subtitle:
+        homeSlides?.slide3?.subtitle ||
+        t('slider.slide3_desc', 'Agenda culturel et professionnel, petites annonces vérifiées et vitrine publicitaire pour les commerçants et acteurs régionaux.'),
       image: getImageUrl(
         homePhotos?.heroSlide3,
         'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1920&q=80'
       ),
-      primaryBtn: { text: t('slider.slide3_btn1', 'Consulter l’agenda'), to: '/evenements' },
-      secondaryBtn: { text: t('slider.slide3_btn2', 'Espace Annonceurs'), to: '/annonces-publicite' },
+      primaryBtn: { text: homeSlides?.slide3?.btn1Text || t('slider.slide3_btn1', 'Consulter l’agenda'), to: '/evenements' },
+      secondaryBtn: { text: homeSlides?.slide3?.btn2Text || t('slider.slide3_btn2', 'Espace Annonceurs'), to: '/annonces-publicite' },
     },
   ];
 

@@ -190,6 +190,52 @@ const siteSettingsSchema = new mongoose.Schema(
         default: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1920&q=80',
       },
     },
+    homeSlides: {
+      slide1: {
+        tag: { type: String, default: 'Centre de Formation Agréé B.C.A.' },
+        title: { type: String, default: 'Formez-vous aux Métiers d’Avenir à Tiaret' },
+        subtitle: {
+          type: String,
+          default:
+            'Infographie, Développement Web, Langues & Comptabilité. Des cursus 100% pratiques animés par des professionnels reconnus.',
+        },
+        btn1Text: { type: String, default: "S'inscrire à une formation" },
+        btn2Text: { type: String, default: 'Nous contacter' },
+      },
+      slide2: {
+        tag: { type: String, default: 'Agence de Communication & Médias' },
+        title: { type: String, default: 'Propulsez l’Image et la Visibilité de Votre Entreprise' },
+        subtitle: {
+          type: String,
+          default:
+            'Création d’identités visuelles percutantes, spots publicitaires vidéo 4K et gestion professionnelle de vos réseaux sociaux.',
+        },
+        btn1Text: { type: String, default: 'Découvrir nos prestations' },
+        btn2Text: { type: String, default: 'Demander un devis gratuit' },
+      },
+      slide3: {
+        tag: { type: String, default: 'Portail d’Information & Annuaire Local' },
+        title: { type: String, default: 'Toute l’Actualité et les Événements de la Wilaya de Tiaret' },
+        subtitle: {
+          type: String,
+          default:
+            'Agenda culturel et professionnel, petites annonces vérifiées et vitrine publicitaire pour les commerçants et acteurs régionaux.',
+        },
+        btn1Text: { type: String, default: 'Consulter l’agenda' },
+        btn2Text: { type: String, default: 'Espace Annonceurs' },
+      },
+      cta: {
+        tag: { type: String, default: 'Rejoignez B.C.A.' },
+        title: { type: String, default: 'Prêt à Développer Vos Compétences ou Accélérer Votre Entreprise ?' },
+        subtitle: {
+          type: String,
+          default:
+            'Inscrivez-vous dès aujourd’hui à nos prochaines sessions de formation ou contactez notre équipe pour concevoir votre stratégie de communication sur-mesure.',
+        },
+        btn1Text: { type: String, default: 'Consulter nos formations' },
+        btn2Text: { type: String, default: 'Contacter un conseiller' },
+      },
+    },
     adPricing: {
       bannerHomeTop: { type: String, default: '25 000 DA / mois' },
       bannerHomeMiddle: { type: String, default: '18 000 DA / mois' },
